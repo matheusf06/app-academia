@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title><%= plano.nome %></title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .plano-container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 800px;
+    }
+
+    h1, h2, h3 {
+      color: #333;
+    }
+
+    p, li {
+      color: #555;
+      font-size: 15px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 30px 0;
+    }
+
+    ul {
+      margin-left: 20px;
+    }
+
+    .exercicio {
+      margin-left: 20px;
+      margin-bottom: 20px;
+    }
+
+    .series {
+      margin-left: 20px;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .links a {
+      display: inline-block;
+      background-color: #4a90e2;
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 6px;
+      transition: background-color 0.3s;
+    }
+
+    .links a:hover {
+      background-color: #357ABD;
+    }
+  </style>
+</head>
+<body>
+  <div class="plano-container">
+    <h1><%= plano.nome %></h1>
+    <p><strong>Finalidade:</strong> <%= plano.finalidade %></p>
+
+    <% if (dias.length === 0) { %>
+      <p>Nenhum dia cadastrado.</p>
+    <% } else { %>
+      <% dias.forEach((dia, i) => { %>
+        <hr>
+        <h2>Dia <%= i + 1 %>: <%= dia.dia_semana.charAt(0).toUpperCase() + dia.dia_semana.slice(1) %></h2>
+
+        <% if (dia.exercicios.length === 0) { %>
+          <p>Sem exercícios para este dia.</p>
+        <% } else { %>
+          <% dia.exercicios.forEach((exercicio, j) => { %>
+            <div class="exercicio">
+              <h3>Exercício <%= j + 1 %>: <%= exercicio.nome_exercicio %> (<%= exercicio.grupo_muscular %>)</h3>
+              <% if (exercicio.series.length === 0) { %>
+                <p class="series">Sem séries</p>
+              <% } else { %>
+                <ul>
+                  <% exercicio.series.forEach((serie, k) => { %>
+                    <li>Série <%= k + 1 %>: <%= serie.repeticoes %> repetições</li>
+                  <% }) %>
+                </ul>
+              <% } %>
+            </div>
+          <% }) %>
+        <% } %>
+      <% }) %>
+    <% } %>
+
+    <div class="links">
+      <a href="/exercicios/<%= plano.id %>/editar">✏️ Editar sequência</a>
+      <a href="/exercicios">Voltar</a>
+    </div>
+  </div>
+</body>
+</html>

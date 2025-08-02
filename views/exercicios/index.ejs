@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Minhas Sequências</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .sequencias-container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .sequencias-container h2 {
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .sequencias-container ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .sequencias-container li {
+      margin-bottom: 15px;
+      background-color: #f2f2f2;
+      padding: 10px 15px;
+      border-radius: 6px;
+    }
+
+    .sequencias-container a {
+      color: #4a90e2;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .sequencias-container a:hover {
+      text-decoration: underline;
+    }
+
+    .links {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .links a {
+      display: inline-block;
+      margin: 0 10px;
+      padding: 10px 20px;
+      background-color: #4a90e2;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background-color 0.3s;
+    }
+
+    .links a:hover {
+      background-color: #357ABD;
+    }
+
+    .mensagem {
+      text-align: center;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="sequencias-container">
+    <h2>Minhas sequências de exercícios</h2>
+
+    <% if (exercicios.length === 0) { %>
+      <p class="mensagem">Você ainda não cadastrou nenhuma sequência.</p>
+    <% } else { %>
+      <ul>
+        <% exercicios.forEach(e => { %>
+          <li>
+            <a href="/exercicios/<%= e.id %>"><%= e.nome %></a> – <%= e.finalidade %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <div class="links">
+      <a href="/exercicios/novo">Cadastrar nova sequência</a>
+    </div>
+    <div class="links">
+      <a href="/">Início</a>
+    </div>
+  </div>
+</body>
+</html>

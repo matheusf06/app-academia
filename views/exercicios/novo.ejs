@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Nova sequência de exercícios</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .form-container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 800px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      color: #555;
+    }
+
+    input, select, button {
+      font-size: 14px;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    fieldset {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+    }
+
+    legend {
+      font-weight: bold;
+      color: #444;
+    }
+
+    .erro {
+      color: red;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .form-buttons button,
+    .form-buttons a {
+      display: inline-block;
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.3s;
+    }
+
+    .form-buttons button:hover,
+    .form-buttons a:hover {
+      background-color: #357ABD;
+    }
+
+    .dia, .exercicio {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Nova sequência de exercícios</h2>
+
+    <% if (erro) { %>
+      <div class="erro"><%= erro %></div>
+    <% } %>
+
+    <form action="/exercicios/novo" method="POST">
+      <label>Nome da sequência:</label>
+      <input type="text" name="nome" required>
+
+      <label>Finalidade:</label>
+      <input type="text" name="finalidade" required>
+
+      <div id="dias-container"></div>
+
+      <div class="form-buttons">
+        <button type="button" onclick="adicionarDia()">+ Adicionar Dia</button>
+        <br><br>
+        <button type="submit">Salvar</button>
+        <a href="/exercicios">Voltar</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const exerciciosPorGrupo = {
+      peito: ['Supino reto', 'Supino inclinado', 'Crucifixo', 'Flexão de braço'],
+      costas: ['Puxada frontal', 'Remada curvada', 'Barra fixa', 'Pulldown'],
+      pernas: ['Agachamento livre', 'Cadeira extensora', 'Leg press', 'Cadeira abdutora'],
+      ombros: ['Desenvolvimento', 'Elevação lateral', 'Remada alta'],
+      biceps: ['Rosca direta', 'Rosca alternada', 'Rosca martelo'],
+      triceps: ['Tríceps corda', 'Tríceps testa', 'Mergulho entre bancos'],
+      abdomen: ['Abdominal reto', 'Prancha', 'Abdominal bicicleta']
+    };
+
+    let diaIndex = 0;
+
+    function adicionarDia() {
+      const diasContainer = document.getElementById('dias-container');
+
+      const diaDiv = document.createElement('div');
+      diaDiv.className = 'dia';
+      diaDiv.innerHTML = `
+        <fieldset>
+          <legend>DIA ${diaIndex + 1}</legend>
+
+          <label>Dia(s) da semana:</label>
+          <select name="dias[${diaIndex}][diasDaSemana][]" multiple required>
+            <option value="segunda">Segunda-feira</option>
+            <option value="terca">Terça-feira</option>
+            <option value="quarta">Quarta-feira</option>
+            <option value="quinta">Quinta-feira</option>
+            <option value="sexta">Sexta-feira</option>
+            <option value="sabado">Sábado</option>
+            <option value="domingo">Domingo</option>
+          </select>
+
+          <div id="exercicios-container-${diaIndex}"></div>
+          <button type="button" onclick="adicionarExercicio(${diaIndex})">+ Adicionar Exercício</button>
+        </fieldset>
+      `;
+
+      diasContainer.appendChild(diaDiv);
+      diaIndex++;
+    }
+
+    function adicionarExercicio(diaIdx) {
+      const container = document.getElementById(`exercicios-container-${diaIdx}`);
+      const exercicioIndex = container.childElementCount;
+
+      const div = document.createElement('div');
+      div.className = 'exercicio';
+      div.innerHTML = `
+        <fieldset>
+          <legend>Exercício ${exercicioIndex + 1}</legend>
+
+          <label>Grupo muscular:</label>
+          <select name="dias[${diaIdx}][exercicios][${exercicioIndex}][grupo]" onchange="atualizarExercicios(this, ${diaIdx}, ${exercicioIndex})" required>
+            <option value="">Selecione</option>
+            ${Object.keys(exerciciosPorGrupo).map(grupo => `<option value="${grupo}">${grupo.charAt(0).toUpperCase() + grupo.slice(1)}</option>`).join('')}
+          </select>
+
+          <label>Exercício:</label>
+          <select name="dias[${diaIdx}][exercicios][${exercicioIndex}][nome]" id="exercicio-select-${diaIdx}-${exercicioIndex}" required>
+            <option value="">Selecione um grupo primeiro</option>
+          </select>
+
+          <div id="series-container-${diaIdx}-${exercicioIndex}"></div>
+          <button type="button" onclick="adicionarSerie(${diaIdx}, ${exercicioIndex})">+ Adicionar Série</button>
+        </fieldset>
+      `;
+
+      container.appendChild(div);
+    }
+
+    function atualizarExercicios(selectElement, diaIdx, exercicioIdx) {
+      const grupo = selectElement.value;
+      const exercicioSelect = document.getElementById(`exercicio-select-${diaIdx}-${exercicioIdx}`);
+      exercicioSelect.innerHTML = '';
+
+      if (grupo && exerciciosPorGrupo[grupo]) {
+        exercicioSelect.innerHTML = exerciciosPorGrupo[grupo].map(nome => `<option value="${nome}">${nome}</option>`).join('');
+      } else {
+        exercicioSelect.innerHTML = '<option value="">Selecione um grupo primeiro</option>';
+      }
+    }
+
+    function adicionarSerie(diaIdx, exercicioIdx) {
+      const container = document.getElementById(`series-container-${diaIdx}-${exercicioIdx}`);
+      const serieIndex = container.childElementCount;
+
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <label>Série ${serieIndex + 1}:</label>
+        <input type="number" name="dias[${diaIdx}][exercicios][${exercicioIdx}][series][${serieIndex}][repeticoes]" min="1" placeholder="Repetições" required>
+      `;
+
+      container.appendChild(div);
+    }
+  </script>
+</body>
+</html>
